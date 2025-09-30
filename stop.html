@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Stop</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .letter-display {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 50px;
+            margin-top: 20px;
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            padding: 30px;
+        }
+        
+        .game-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .game-table th {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .game-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        .category-cell {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+            width: 150px;
+        }
+        
+        .player-cell {
+            background: #e8f5e8;
+            width: 300px;
+        }
+        
+        .ai-cell {
+            background: #fff3cd;
+            width: 300px;
+            position: relative;
+        }
+        
+        .player-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .player-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        
+        .ai-answer {
+            padding: 12px;
+            background: #fff;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            min-height: 20px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .thinking {
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #495057;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .winner-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .winner-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .winner-content h2 {
+            margin: 0 0 20px 0;
+            font-size: 2rem;
+            color: #495057;
+        }
+        
+        .winner-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-table {
+                font-size: 0.9rem;
+            }
+            
+            .game-table th,
+            .game-table td {
+                padding: 10px;
+            }
+            
+            .category-cell {
+                width: 100px;
+            }
+            
+            .player-cell,
+            .ai-cell {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Jogo de Stop</h1>
+            <div class="letter-display" id="currentLetter">Clique em "Nova Rodada" para começar!</div>
+        </div>
+        
+        <div class="game-area">
+            <table class="game-table">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>🧑 Você</th>
+                        <th>🙂 Eu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="category-cell">🚗 Carros</td>
+                        <td class="player-cell">
+                            <input type="text" class="player-input" id="player-carros" placeholder="Digite um carro..." disabled>
+                        </td>
+                        <td class="ai-cell">
+                            <div class="ai-answer" id="ai-carros">Aguardando...</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">🏙️ Cidades</td>
+                        <td class="player-cell">
+                            <input type="text" class="player-input" id="player-cidades" placeholder="Digite uma cidade..." disabled>
+                        </td>
+                        <td class="ai-cell">
+                            <div class="ai-answer" id="ai-cidades">Aguardando...</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">🐾 Animais</td>
+                        <td class="player-cell">
+                            <input type="text" class="player-input" id="player-animais" placeholder="Digite um animal..." disabled>
+                        </td>
+                        <td class="ai-cell">
+                            <div class="ai-answer" id="ai-animais">Aguardando...</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">🌱 Plantas</td>
+                        <td class="player-cell">
+                            <input type="text" class="player-input" id="player-plantas" placeholder="Digite uma planta..." disabled>
+                        </td>
+                        <td class="ai-cell">
+                            <div class="ai-answer" id="ai-plantas">Aguardando...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="controls">
+                <button class="btn btn-primary" id="newRoundBtn">🎲 Começar</button>
+                <button class="btn btn-danger" id="stopBtn" disabled>⏹️ STOP!</button>
+                <div class="timer" id="timer">Tempo: 00:00</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <div class="winner-emoji" id="winnerEmoji">🏆</div>
+            <h2 id="winnerText">Resultado</h2>
+            <button class="btn btn-primary" onclick="closeModal()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const gameData = {
+            carros: ['Audi', 'BMW', 'Civic', 'Corolla', 'Ferrari', 'Gol', 'Honda', 'Jeep', 'Kombi', 'Lancer', 'Mercedes', 'Nissan', 'Onix', 'Palio', 'Quantum', 'Renault', 'Sandero', 'Toyota', 'Uno', 'Vectra', 'Wolkswagen', 'Xterra', 'Yaris', 'Zafira'],
+            cidades: ['Aracaju', 'Belém', 'Curitiba', 'Dourados', 'Espírito Santo', 'Fortaleza', 'Goiânia', 'Hortolândia', 'Itabuna', 'João Pessoa', 'Kalamazoo', 'Londrina', 'Manaus', 'Natal', 'Osasco', 'Porto Alegre', 'Quixadá', 'Recife', 'Salvador', 'Teresina', 'Uberlândia', 'Vitória', 'Washington', 'Xique-Xique', 'Yucatán', 'Zacatecas'],
+            animais: ['Abelha', 'Baleia', 'Cachorro', 'Dromedário', 'Elefante', 'Flamingo', 'Gato', 'Hipopótamo', 'Iguana', 'Jacaré', 'Koala', 'Leão', 'Macaco', 'Naja', 'Onça', 'Panda', 'Quati', 'Rinoceronte', 'Sapo', 'Tigre', 'Urubu', 'Vaca', 'Wallaby', 'Xerus', 'Yak', 'Zebra'],
+            plantas: ['Alecrim', 'Bambu', 'Cacto', 'Dália', 'Eucalipto', 'Ficus', 'Girassol', 'Hortênsia', 'Ipê', 'Jasmim', 'Kiwi', 'Lavanda', 'Manjericão', 'Narciso', 'Orquídea', 'Palmeira', 'Quaresmeira', 'Rosa', 'Samambaia', 'Tulipa', 'Urucum', 'Violeta', 'Wisteria', 'Xerófita', 'Yucca', 'Zinnia']
+        };
+        
+        let currentLetter = '';
+        let gameStartTime = null;
+        let gameTimer = null;
+        let playerFinished = false;
+        let aiFinished = false;
+        let aiTimeouts = [];
+        
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        
+        function getRandomLetter() {
+            return letters[Math.floor(Math.random() * letters.length)];
+        }
+        
+        function getAIAnswer(category, letter) {
+            const words = gameData[category];
+            const validWords = words.filter(word => 
+                word.charAt(0).toUpperCase() === letter.toUpperCase()
+            );
+            
+            if (validWords.length > 0) {
+                return validWords[Math.floor(Math.random() * validWords.length)];
+            }
+            
+            // Se não encontrar palavra com a letra, retorna uma palavra aleatória
+            return words[Math.floor(Math.random() * words.length)];
+        }
+        
+        function startNewRound() {
+            // Limpar timeouts anteriores
+            aiTimeouts.forEach(timeout => clearTimeout(timeout));
+            aiTimeouts = [];
+            
+            currentLetter = getRandomLetter();
+            document.getElementById('currentLetter').textContent = `Letra: ${currentLetter}`;
+            
+            // Resetar estado do jogo
+            playerFinished = false;
+            aiFinished = false;
+            gameStartTime = Date.now();
+            
+            // Habilitar inputs do jogador
+            const playerInputs = document.querySelectorAll('.player-input');
+            playerInputs.forEach(input => {
+                input.disabled = false;
+                input.value = '';
+                input.focus();
+            });
+            
+            // Resetar respostas da IA
+            const aiAnswers = document.querySelectorAll('.ai-answer');
+            aiAnswers.forEach(answer => {
+                answer.textContent = 'Preencha as respostas do seu lado antes de mim para ganhar o jogo ...';
+                answer.className = 'ai-answer thinking';
+            });
+            
+            // Habilitar botão STOP
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('newRoundBtn').disabled = true;
+            
+            // Iniciar timer
+            startTimer();
+            
+            // IA começa a "pensar" (30 a 40 segundos para cada categoria)
+            const categories = ['carros', 'cidades', 'animais', 'plantas'];
+            categories.forEach((category, index) => {
+                const delay = 30000 + (Math.random() * 10000); // 30–40 segundos
+                const timeout = setTimeout(() => {
+                    const aiElement = document.getElementById(`ai-${category}`);
+                    const answer = getAIAnswer(category, currentLetter);
+                    aiElement.textContent = answer;
+                    aiElement.className = 'ai-answer';
+                    
+                    // Verificar se IA terminou todas as categorias
+                    checkAICompletion();
+                }, delay);
+                aiTimeouts.push(timeout);
+            });
+        }
+        
+        function checkAICompletion() {
+            const aiAnswers = document.querySelectorAll('.ai-answer');
+            const completedAnswers = Array.from(aiAnswers).filter(answer => 
+                !answer.classList.contains('thinking') && answer.textContent !== 'Aguardando...'
+            );
+            
+            if (completedAnswers.length === 4 && !aiFinished) {
+                aiFinished = true;
+                if (!playerFinished) {
+                    // IA terminou primeiro
+                    endGame('ai');
+                }
+            }
+        }
+        
+        function checkPlayerCompletion() {
+            const playerInputs = document.querySelectorAll('.player-input');
+            const filledInputs = Array.from(playerInputs).filter(input => 
+                input.value.trim() !== ''
+            );
+            
+            return filledInputs.length === 4;
+        }
+        
+        function stopGame() {
+            if (checkPlayerCompletion()) {
+                playerFinished = true;
+                if (aiFinished) {
+                    endGame('tie');
+                } else {
+                    endGame('player');
+                }
+            } else {
+                alert('Você precisa preencher todas as categorias antes de dar STOP!');
+            }
+        }
+        
+        function endGame(winner) {
+            // Parar timer
+            if (gameTimer) {
+                clearInterval(gameTimer);
+            }
+            
+            // Limpar timeouts da IA
+            aiTimeouts.forEach(timeout => clearTimeout(timeout));
+            
+            // Desabilitar inputs
+            const playerInputs = document.querySelectorAll('.player-input');
+            playerInputs.forEach(input => input.disabled = true);
+            
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('newRoundBtn').disabled = false;
+            
+            // Mostrar resultado
+            showWinner(winner);
+        }
+        
+        function showWinner(winner) {
+            const modal = document.getElementById('winnerModal');
+            const emoji = document.getElementById('winnerEmoji');
+            const text = document.getElementById('winnerText');
+            
+            switch(winner) {
+                case 'player':
+                    emoji.textContent = '🎉';
+                    text.textContent = 'Parabéns! Você venceu!';
+                    break;
+                case 'ai':
+                    emoji.textContent = '🙂';
+                    text.textContent = 'Não ganhou 😎 ';
+                    break;
+                case 'tie':
+                    emoji.textContent = '🤝';
+                    text.textContent = 'Empatou';
+                    break;
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('winnerModal').style.display = 'none';
+        }
+        
+        function startTimer() {
+            gameTimer = setInterval(() => {
+                const elapsed = Date.now() - gameStartTime;
+                const minutes = Math.floor(elapsed / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                document.getElementById('timer').textContent = 
+                    `Tempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Event listeners
+        document.getElementById('newRoundBtn').addEventListener('click', startNewRound);
+        document.getElementById('stopBtn').addEventListener('click', stopGame);
+        
+        // Verificar se jogador preencheu tudo ao digitar
+        document.querySelectorAll('.player-input').forEach(input => {
+            input.addEventListener('input', () => {
+                if (checkPlayerCompletion() && !playerFinished) {
+                    // Jogador pode dar STOP agora
+                    document.getElementById('stopBtn').style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                }
+            });
+            
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && checkPlayerCompletion()) {
+                    stopGame();
+                }
+            });
+        });
+        
+        // Fechar modal ao clicar fora
+        document.getElementById('winnerModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                closeModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9874ca06d0afa4fb',t:'MTc1OTI0NjUxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
